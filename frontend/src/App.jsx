@@ -3,7 +3,6 @@ import Upload from "./Upload";
 import Player from "./Player";
 import "./App.css";
 
-
 const BASE_URL = "";
 
 export default function App() {
@@ -37,20 +36,34 @@ export default function App() {
         return () => clearInterval(interval);
     }, [song]);
 
+    // Reset everything to upload a new song
+    const handleReset = () => {
+        setSong(null);
+        setProcessing(false);
+        setReady(false);
+    };
+
     return (
         <div style={{ padding: 30, textAlign: "center" }}>
             {/* 🎵 Title */}
             <h1 className="app-title">Music Decoder</h1>
             <p className="app-subtitle">AI STEM SEPARATION STUDIO</p>
 
-            {/* 📤 Upload */}
-            <Upload setSong={setSong} />
+            {/* 📤 Upload — only shown when no song is being processed */}
+            {!song && <Upload setSong={setSong} />}
 
             {/* ⏳ Processing */}
             {processing && <LoadingScreen />}
 
             {/* ▶️ Player */}
-            {ready && <Player song={song} />}
+            {ready && (
+                <>
+                    <Player song={song} />
+                    <button onClick={handleReset} style={newSongBtnStyle}>
+                        🎵 Process Another Song
+                    </button>
+                </>
+            )}
         </div>
     );
 }
@@ -115,4 +128,14 @@ function LoadingScreen() {
         </div>
     );
 }
-  
+
+const newSongBtnStyle = {
+    marginTop: 30,
+    padding: "12px 24px",
+    fontSize: 15,
+    background: "transparent",
+    border: "1px solid #555",
+    borderRadius: 10,
+    color: "white",
+    cursor: "pointer",
+};
