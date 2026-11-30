@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+backend/venv/
+venv/
+
+# Node
+frontend/node_modules/
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build output
+frontend/dist/
+docs/
+
+# Uploaded/processed audio (don't commit to git)
+backend/uploads/*.mp3
+backend/uploads/*.wav
+backend/outputs/
+
+# IDE
+.vscode/
+.idea/

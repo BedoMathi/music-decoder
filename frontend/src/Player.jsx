@@ -3,7 +3,7 @@ import WaveSurfer from "wavesurfer.js";
 import "./Player.css";
 
 const STEMS = ["vocals", "drums", "bass", "other"];
-const BASE_URL = "http://localhost:8001";
+const BASE_URL = "";
 
 export default function Player({ song }) {
     const audioRefs = useRef({});

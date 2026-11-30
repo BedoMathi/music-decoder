@@ -4,7 +4,7 @@ import Player from "./Player";
 import "./App.css";
 
 
-const BASE_URL = "http://localhost:8001";
+const BASE_URL = "";
 
 export default function App() {
     const [song, setSong] = useState(null);

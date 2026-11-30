@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:8001";
+const BASE_URL = "";
 
 export default function Upload({ setSong }) {
     const handleFile = async (file) => {
