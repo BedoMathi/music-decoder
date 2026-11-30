@@ -9,27 +9,42 @@ export default function App() {
     const [song, setSong] = useState(null);
     const [processing, setProcessing] = useState(false);
     const [ready, setReady] = useState(false);
+    const [error, setError] = useState(null);
 
-    // 🔄 Poll backend until Demucs output is ready
+    // 🔄 Poll backend /status/{song} until Demucs finishes or errors
     useEffect(() => {
         if (!song) return;
 
         setProcessing(true);
         setReady(false);
+        setError(null);
 
         const interval = setInterval(async () => {
             try {
-                const res = await fetch(
-                    `${BASE_URL}/audio/${song}/vocals`
-                );
+                const res = await fetch(`${BASE_URL}/status/${song}`);
 
-                if (res.ok) {
+                if (res.status === 404) {
+                    clearInterval(interval);
+                    setProcessing(false);
+                    setError("Processing job was lost (server may have restarted). Please try again.");
+                    return;
+                }
+
+                if (!res.ok) return;
+
+                const data = await res.json();
+
+                if (data.status === "done") {
                     clearInterval(interval);
                     setProcessing(false);
                     setReady(true);
+                } else if (data.status === "error") {
+                    clearInterval(interval);
+                    setProcessing(false);
+                    setError(data.error || "Audio separation failed on the server.");
                 }
             } catch {
-                // silently retry while processing
+                // network hiccup — keep polling
             }
         }, 2000);
 
@@ -41,6 +56,7 @@ export default function App() {
         setSong(null);
         setProcessing(false);
         setReady(false);
+        setError(null);
     };
 
     return (
@@ -54,6 +70,19 @@ export default function App() {
 
             {/* ⏳ Processing */}
             {processing && <LoadingScreen />}
+
+            {/* ❌ Error */}
+            {error && (
+                <div style={errorBoxStyle}>
+                    <div style={{ fontSize: 18, marginBottom: 8 }}>⚠️ Separation Failed</div>
+                    <div style={{ fontSize: 13, opacity: 0.8, wordBreak: "break-word" }}>
+                        {error}
+                    </div>
+                    <button onClick={handleReset} style={newSongBtnStyle}>
+                        🎵 Try Another Song
+                    </button>
+                </div>
+            )}
 
             {/* ▶️ Player */}
             {ready && (
@@ -128,6 +157,15 @@ function LoadingScreen() {
         </div>
     );
 }
+
+const errorBoxStyle = {
+    margin: "30px auto",
+    maxWidth: 480,
+    padding: "24px 20px",
+    border: "1px solid #ff5f5f",
+    borderRadius: 12,
+    background: "rgba(255, 95, 95, 0.08)",
+};
 
 const newSongBtnStyle = {
     marginTop: 30,

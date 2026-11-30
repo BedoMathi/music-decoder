@@ -11,6 +11,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/upload": "http://localhost:8001",
+      "/status": "http://localhost:8001",
       "/audio": "http://localhost:8001",
       "/download": "http://localhost:8001",
     },
